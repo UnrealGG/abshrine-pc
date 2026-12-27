@@ -13,7 +13,7 @@
 
 ## 运行
 
-1. 下载 Releases 里的 `AB神社PC版.zip` 并解压
+1. 下载 Releases 里的 `ABShrine-PC-v1.0.0.zip` 并解压
 2. 双击 `AB神社.exe`（保持 `_internal` 同目录）
 
 用本机 Chrome（优先）或 Edge 的 `--app` 独立窗口显示，无地址栏。
