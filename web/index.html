@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB神社 PC版</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+  :root{
+    --accent:#ff6a5c; --accent2:#ff9f43;
+    --grad:linear-gradient(135deg,#ff6a5c 0%,#ff9f43 100%);
+    --bg:#f3f3f7; --card:#ffffff; --text:#20212f; --muted:#7c7d8f;
+    --line:rgba(20,20,40,.08); --shadow:0 1px 3px rgba(20,20,45,.08),0 8px 22px rgba(20,20,45,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--text); background:var(--bg) url('assets/bodybg.png') repeat;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:14px; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(90,90,110,.28);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(90,90,110,.45);border:2px solid transparent;background-clip:content-box}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40; height:62px; display:flex; align-items:center; gap:16px;
+    padding:0 22px; background:rgba(255,255,255,.86); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; flex:none}
+  .brand .logo{height:34px; display:block; filter:drop-shadow(0 2px 4px rgba(255,106,92,.25))}
+  .ver-badge{
+    font-size:11px; font-weight:700; color:#fff; background:var(--grad);
+    padding:2px 8px; border-radius:999px; letter-spacing:.5px;
+  }
+  .search-wrap{display:flex; align-items:center; gap:8px; flex:1; max-width:520px; margin-left:8px}
+  .search-wrap input{
+    flex:1; height:38px; padding:0 16px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; outline:none; font-size:14px; color:var(--text); transition:border-color .15s, box-shadow .15s;
+  }
+  .search-wrap input:focus{border-color:#ffb09a; box-shadow:0 0 0 3px rgba(255,106,92,.14)}
+  .spacer{flex:1}
+  .pill{
+    font-size:12.5px; padding:5px 12px; border-radius:999px; font-weight:600; white-space:nowrap;
+    user-select:none;
+  }
+  .pill.free{background:#ececf2; color:#6b6c7e}
+  .pill.vip{background:linear-gradient(135deg,#ffe2b8,#ffd0c4); color:#b24a1f; box-shadow:0 0 0 1px rgba(255,150,80,.35) inset}
+  .icon-btn{
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:#fff;
+    font-size:18px; cursor:pointer; color:#4a4b5c; transition:background .15s, transform .1s;
+  }
+  .icon-btn:hover{background:#f6f6fa}
+  .icon-btn:active{transform:scale(.96)}
+
+  .btn{
+    height:36px; padding:0 16px; border-radius:999px; border:1px solid transparent; cursor:pointer;
+    font-size:13.5px; font-weight:600; transition:filter .15s, background .15s, transform .08s; white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--grad); color:#fff; box-shadow:0 4px 12px rgba(255,120,80,.3)}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{background:#fff; border-color:var(--line); color:#55566a}
+  .btn.ghost:hover{background:#f5f5f9}
+  .btn.small{height:32px; padding:0 13px; font-size:13px; background:#fff; border-color:var(--line); color:#4d4e60}
+  .btn.small:hover{background:#f5f5f9}
+  .btn[disabled]{opacity:.45; cursor:not-allowed}
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    max-width:1560px; margin:0 auto; padding:14px 24px 4px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .count{font-size:13px; color:var(--muted); flex:1; min-width:200px}
+  .count b{color:#3a3b4d}
+  .pager{display:flex; align-items:center; gap:6px}
+  .page-sel{
+    height:32px; border-radius:8px; border:1px solid var(--line); background:#fff; padding:0 8px;
+    font-size:13px; color:#444; outline:none; cursor:pointer;
+  }
+  .tools{display:flex; align-items:center; gap:6px}
+  .ver-warn{font-size:12px; color:#b45309; background:#fff4e0; border-radius:8px; padding:4px 10px; display:none}
+
+  /* ---------- masonry ---------- */
+  .masonry{
+    max-width:1560px; margin:0 auto; padding:10px 24px 48px;
+    columns:6 220px; column-gap:14px;
+  }
+  @media (max-width:1250px){ .masonry{columns:5 200px} }
+  @media (max-width:1000px){ .masonry{columns:4 190px} }
+  @media (max-width:780px){ .masonry{columns:3 170px} }
+  .card{
+    break-inside:avoid; -webkit-column-break-inside:avoid; page-break-inside:avoid;
+    display:inline-block; width:100%; margin:0 0 14px; background:var(--card); border-radius:13px; overflow:hidden;
+    box-shadow:var(--shadow); cursor:pointer; position:relative; transition:transform .16s ease, box-shadow .16s ease;
+    vertical-align:top;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 2px 4px rgba(20,20,45,.08),0 14px 30px rgba(20,20,45,.13)}
+  .card .cover{
+    width:100%; display:block; background:#e9e9f0; min-height:90px; color:transparent; font-size:0;
+  }
+  .card .cover.fail{min-height:160px; background:linear-gradient(135deg,#ececf3,#e2e2ea)}
+  .card .title{
+    padding:9px 11px 11px; font-size:13.5px; line-height:1.45; color:#262736;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;
+  }
+  .card .play-dot{
+    position:absolute; right:9px; top:9px; width:30px; height:30px; border-radius:50%;
+    background:rgba(15,15,25,.55); color:#fff; display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity .15s; font-size:13px; backdrop-filter:blur(4px);
+  }
+  .card:hover .play-dot{opacity:1}
+
+  .empty{max-width:1560px; margin:60px auto; text-align:center; color:var(--muted); font-size:15px; display:none}
+  .empty.show{display:block}
+
+  /* ---------- loading ---------- */
+  .loading{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:80;
+    display:flex; flex-direction:column; align-items:center; gap:12px; color:#666;
+    background:rgba(255,255,255,.86); padding:22px 34px; border-radius:16px; box-shadow:var(--shadow);
+  }
+  .loading.hidden{display:none}
+  .spinner{
+    width:34px; height:34px; border-radius:50%; border:3px solid #f0d5cc; border-top-color:#ff7a5c;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- player ---------- */
+  .player{position:fixed; inset:0; z-index:100; background:#0a0a10; display:flex; flex-direction:column}
+  .player.hidden{display:none}
+  .player-top{
+    height:56px; flex:none; display:flex; align-items:center; gap:12px; padding:0 16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)); color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .pbtn{
+    height:34px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-size:13.5px; font-weight:600;
+  }
+  .pbtn:hover{background:rgba(255,255,255,.16)}
+  .ptitle{flex:1; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#f2f2f7; padding:0 4px}
+  .speeds{display:flex; gap:4px; flex:none}
+  .speeds button{
+    height:30px; padding:0 10px; border-radius:8px; border:1px solid rgba(255,255,255,.16);
+    background:transparent; color:#c9c9d6; cursor:pointer; font-size:12.5px;
+  }
+  .speeds button:hover{background:rgba(255,255,255,.1)}
+  .speeds button.active{background:var(--grad); color:#fff; border-color:transparent}
+  .player-stage{flex:1; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; padding:10px}
+  #video{width:100%; height:100%; max-height:100%; background:#000; border-radius:8px; outline:none}
+  .player-msg{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    color:#e8e8f0; background:rgba(8,8,14,.86); font-size:15px; text-align:center; padding:24px;
+  }
+  .player-msg.hidden{display:none}
+
+  /* ---------- menu ---------- */
+  .menu{
+    position:fixed; right:20px; top:60px; z-index:70; width:238px; background:#fff; border-radius:14px;
+    box-shadow:0 6px 16px rgba(20,20,45,.12),0 20px 50px rgba(20,20,45,.18); padding:6px;
+    border:1px solid var(--line);
+  }
+  .menu.hidden{display:none}
+  .mi{padding:9px 12px; border-radius:9px; cursor:pointer; display:flex; flex-direction:column; gap:2px}
+  .mi:hover{background:#f5f5f9}
+  .mi b{font-size:14px; font-weight:600; color:#2a2b3b}
+  .mi span{font-size:12px; color:var(--muted)}
+  .divider{height:1px; background:var(--line); margin:5px 8px}
+
+  /* ---------- context menu ---------- */
+  .ctx{
+    position:fixed; z-index:120; min-width:170px; background:#fff; border-radius:11px; padding:5px;
+    box-shadow:0 6px 16px rgba(20,20,45,.14),0 16px 40px rgba(20,20,45,.2); border:1px solid var(--line);
+  }
+  .ctx.hidden{display:none}
+  .ctx .ci{padding:8px 12px; border-radius:7px; font-size:13.5px; cursor:pointer; color:#30313f; white-space:nowrap}
+  .ctx .ci:hover{background:#f5f5f9}
+  .ctx .ci.dim{color:#9a9bad}
+  .ctx .cdiv{height:1px; background:var(--line); margin:4px 6px}
+
+  /* ---------- modal ---------- */
+  .mask{position:fixed; inset:0; z-index:150; background:rgba(15,15,28,.45); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(2px)}
+  .mask.hidden{display:none}
+  .dialog{width:430px; max-width:calc(100vw - 40px); background:#fff; border-radius:18px; padding:24px 24px 20px; box-shadow:0 24px 70px rgba(10,10,30,.35)}
+  .dialog h3{margin:0 0 6px; font-size:18px; color:#222334}
+  .dialog .hint{margin:0 0 14px; font-size:12.5px; color:var(--muted); line-height:1.6}
+  .dialog input{
+    width:100%; height:42px; border-radius:10px; border:1px solid #dedee8; padding:0 13px; font-size:14px; outline:none;
+  }
+  .dialog input:focus{border-color:#ffb09a; box-shadow:0 0 0 3px rgba(255,106,92,.14)}
+  .form-msg{min-height:20px; font-size:12.5px; color:#d0453a; padding:6px 2px 0}
+  .form-msg.ok{color:#2e8b57}
+  .dialog-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px}
+  .dialog .udid{font-size:11.5px; color:#a0a1b2; margin-top:10px; user-select:text; word-break:break-all}
+
+  /* ---------- toasts ---------- */
+  .toasts{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none}
+  .toast{
+    background:rgba(24,24,36,.93); color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25); animation:tin .22s ease; max-width:70vw; text-align:center;
+  }
+  @keyframes tin{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+
+  /* ---------- fatal ---------- */
+  .fatal{position:fixed; inset:0; z-index:300; background:var(--bg); display:flex; align-items:center; justify-content:center}
+  .fatal.hidden{display:none}
+  .fatal-box{background:#fff; border-radius:18px; padding:34px 40px; text-align:center; box-shadow:var(--shadow); max-width:460px}
+  .fatal-box h2{margin:0 0 10px; font-size:18px; color:#222334}
+  .fatal-box p{margin:0 0 18px; color:var(--muted); font-size:13.5px; line-height:1.6; word-break:break-all}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" id="brand" title="回到首页">
+    <img class="logo" src="assets/logo.png" alt="AB神社">
+    <span class="ver-badge">PC版</span>
+  </div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="搜索标题…（VIP）" autocomplete="off" spellcheck="false">
+    <button id="searchBtn" class="btn primary">搜索</button>
+    <button id="clearBtn" class="btn ghost" hidden>清除</button>
+  </div>
+  <div class="spacer"></div>
+  <div id="vipPill" class="pill free" title="VIP 状态">免费用户</div>
+  <button id="menuBtn" class="icon-btn" title="菜单">☰</button>
+</header>
+
+<div class="statusbar">
+  <div id="countInfo" class="count">正在加载…</div>
+  <div class="pager" id="pager">
+    <button id="prevBtn" class="btn small">上一页</button>
+    <select id="pageSel" class="page-sel"></select>
+    <button id="nextBtn" class="btn small">下一页</button>
+  </div>
+  <div class="tools">
+    <span id="verWarn" class="ver-warn"></span>
+    <button id="unlimitedBtn" class="btn small">无限阅读</button>
+    <button id="refreshBtn" class="btn small">刷新</button>
+  </div>
+</div>
+
+<main id="grid" class="masonry"></main>
+<div id="empty" class="empty">没有找到相关内容</div>
+
+<div id="loading" class="loading hidden"><div class="spinner"></div><span>正在加载中…</span></div>
+
+<!-- 播放器 -->
+<div id="player" class="player hidden">
+  <div class="player-top">
+    <button id="backBtn" class="pbtn">← 返回</button>
+    <div id="playerTitle" class="ptitle"></div>
+    <div id="speeds" class="speeds">
+      <button data-rate="0.5">0.5x</button>
+      <button data-rate="0.75">0.75x</button>
+      <button data-rate="1" class="active">1x</button>
+      <button data-rate="1.25">1.25x</button>
+      <button data-rate="1.5">1.5x</button>
+      <button data-rate="2">2x</button>
+    </div>
+  </div>
+  <div class="player-stage">
+    <video id="video" controls playsinline preload="auto"></video>
+    <div id="playerMsg" class="player-msg hidden">
+      <div id="playerMsgText">播放失败</div>
+      <button id="retryBtn" class="btn primary">重试</button>
+    </div>
+  </div>
+</div>
+
+<!-- 菜单 -->
+<div id="menu" class="menu hidden">
+  <div class="mi" data-act="card"><b>输入卡密</b><span>解锁搜索 / 下载 / 无限阅读</span></div>
+  <div class="mi" data-act="expire"><b>到期时间</b><span id="menuExpire">查看当前卡密状态</span></div>
+  <div class="divider"></div>
+  <div class="mi" data-act="buy"><b>AB赞助</b><span>前往发卡站</span></div>
+  <div class="mi" data-act="qq"><b>QQ频道</b><span>加入官方频道</span></div>
+  <div class="divider"></div>
+  <div class="mi" data-act="about"><b>关于</b><span>AB神社 PC 移植版</span></div>
+</div>
+
+<!-- 右键菜单 -->
+<div id="ctxMenu" class="ctx hidden">
+  <div class="ci" data-act="copy">复制标题</div>
+  <div class="cdiv"></div>
+  <div class="ci" data-act="download">下载视频</div>
+</div>
+
+<!-- 卡密弹窗 -->
+<div id="modalMask" class="mask hidden">
+  <div class="dialog">
+    <h3>输入卡密</h3>
+    <p class="hint">使用与原版相同的验证接口，卡密会绑定本机设备码。搜索、下载、无限阅读为 VIP 功能。</p>
+    <input id="cardInput" type="text" placeholder="请输入卡密" autocomplete="off" spellcheck="false">
+    <div id="cardMsg" class="form-msg"></div>
+    <div class="dialog-actions">
+      <button id="cardCancel" class="btn ghost">取消</button>
+      <button id="cardOk" class="btn primary">验证并登录</button>
+    </div>
+    <div class="udid">本机设备码：<span id="udidText"></span></div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<div id="fatal" class="fatal hidden">
+  <div class="fatal-box">
+    <h2>加载失败</h2>
+    <p id="fatalMsg"></p>
+    <button id="fatalRetry" class="btn primary">重试</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, el){ return (el || document).querySelector(s); };
+  var enc = encodeURIComponent;
+
+  var state = {
+    cfg: null, items: [], page: 1, pageSize: 12, mode: 'browse', keyword: '',
+    vip: false, vipExp: 0, vipText: '', hasCard: false, masked: '', udid: '',
+    current: null, loading: false
+  };
+
+  function toast(msg, ms){
+    var box = $('#toasts');
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function(){ el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(function(){ el.remove(); }, 320); }, ms || 2600);
+  }
+
+  function apiGet(path){
+    return fetch(path).then(function(r){
+      return r.json().catch(function(){ throw new Error('HTTP ' + r.status); }).then(function(j){
+        if (!r.ok || j.ok === false) throw new Error(j.error || j.msg || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+  function apiPost(path, body){
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || j.msg || ('HTTP ' + r.status)); return j; }); });
+  }
+
+  function setLoading(on){
+    state.loading = on;
+    $('#loading').classList.toggle('hidden', !on);
+  }
+
+  /* ---------- init ---------- */
+  function init(){
+    setLoading(true);
+    Promise.all([apiGet('/api/config'), apiGet('/api/status')]).then(function(res){
+      state.cfg = res[0];
+      applyStatus(res[1]);
+      checkVersion();
+      return loadList(false);
+    }).catch(function(e){
+      setLoading(false);
+      fatal('配置获取失败：' + e.message);
+    });
+  }
+
+  function fatal(msg){
+    $('#fatalMsg').textContent = msg;
+    $('#fatal').classList.remove('hidden');
+  }
+
+  function checkVersion(){
+    var sv = state.cfg && state.cfg.version;
+    if (sv && sv !== state.cfg.app_ver){
+      var w = $('#verWarn');
+      w.textContent = '服务端版本 ' + sv + '（本程序基于 ' + state.cfg.app_ver + '）';
+      w.style.display = 'inline-block';
+    }
+  }
+
+  function applyStatus(st){
+    state.vip = !!st.vip;
+    state.vipExp = st.exp || 0;
+    state.vipText = st.exp_text || '';
+    state.hasCard = !!st.has_card;
+    state.masked = st.masked || '';
+    state.udid = st.udid || '';
+    var pill = $('#vipPill');
+    if (state.vip){
+      pill.className = 'pill vip';
+      pill.textContent = 'VIP 至 ' + state.vipText.slice(0, 10);
+      pill.title = '到期时间：' + state.vipText;
+    } else {
+      pill.className = 'pill free';
+      pill.textContent = state.hasCard ? '卡密无效' : '免费用户';
+      pill.title = st.msg || '点击右上角菜单输入卡密';
+    }
+    $('#menuExpire').textContent = state.vip ? ('到期：' + state.vipText) : (state.hasCard ? (st.msg || '卡密无效') : '尚未输入卡密');
+    $('#udidText').textContent = state.udid || '-';
+  }
+
+  function loadList(force){
+    setLoading(true);
+    return apiGet('/api/list' + (force ? '?refresh=1' : '')).then(function(j){
+      state.items = j.items || [];
+      state.page = 1;
+      if (state.mode === 'unlimited') state.mode = 'browse';
+      setLoading(false);
+      render();
+    }).catch(function(e){
+      setLoading(false);
+      fatal('内容列表获取失败：' + e.message);
+    });
+  }
+
+  /* ---------- render ---------- */
+  var lastTotalPages = -1;
+
+  function currentList(){
+    if (state.mode === 'search'){
+      var kw = state.keyword.toLowerCase();
+      return state.items.filter(function(it){ return (it.title || '').toLowerCase().indexOf(kw) !== -1; });
+    }
+    if (state.mode === 'unlimited') return state.items;
+    var start = (state.page - 1) * state.pageSize;
+    return state.items.slice(start, start + state.pageSize);
+  }
+
+  function render(){
+    var grid = $('#grid');
+    grid.innerHTML = '';
+    var list = currentList();
+    var frag = document.createDocumentFragment();
+    list.forEach(function(it){ frag.appendChild(buildCard(it)); });
+    grid.appendChild(frag);
+
+    $('#empty').classList.toggle('show', list.length === 0);
+
+    var total = state.items.length;
+    var info = $('#countInfo');
+    if (state.mode === 'search'){
+      info.innerHTML = '搜索“<b></b>”共 <b>' + list.length + '</b> 条';
+      info.querySelector('b').textContent = state.keyword;
+    } else if (state.mode === 'unlimited'){
+      info.innerHTML = '共 <b>' + total + '</b> 条 · 无限阅读';
+    } else {
+      var pages = Math.max(1, Math.ceil(total / state.pageSize));
+      info.innerHTML = '共 <b>' + total + '</b> 条 · 第 <b>' + state.page + '</b> / ' + pages + ' 页';
+    }
+    updatePager(total);
+  }
+
+  function buildCard(it){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var img = document.createElement('img');
+    img.className = 'cover';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = '';
+    img.src = '/api/image?u=' + enc(it.img || '');
+    img.addEventListener('error', function(){ img.classList.add('fail'); });
+    var title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = it.title || '';
+    var dot = document.createElement('div');
+    dot.className = 'play-dot';
+    dot.textContent = '▶';
+    card.appendChild(img);
+    card.appendChild(title);
+    card.appendChild(dot);
+    card.addEventListener('click', function(){ playItem(it); });
+    card.addEventListener('contextmenu', function(ev){ ev.preventDefault(); showCtx(ev.clientX, ev.clientY, it); });
+    return card;
+  }
+
+  function updatePager(total){
+    var pager = $('#pager');
+    if (state.mode !== 'browse'){ pager.style.display = 'none'; return; }
+    pager.style.display = 'flex';
+    var pages = Math.max(1, Math.ceil(total / state.pageSize));
+    if (pages !== lastTotalPages){
+      lastTotalPages = pages;
+      var sel = $('#pageSel');
+      sel.innerHTML = '';
+      var frag = document.createDocumentFragment();
+      for (var i = 1; i <= pages; i++){
+        var o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = '第 ' + i + ' 页';
+        frag.appendChild(o);
+      }
+      sel.appendChild(frag);
+    }
+    $('#pageSel').value = String(state.page);
+    $('#prevBtn').disabled = state.page <= 1;
+    $('#nextBtn').disabled = state.page >= pages;
+  }
+
+  function gotoPage(p){
+    var pages = Math.max(1, Math.ceil(state.items.length / state.pageSize));
+    state.page = Math.min(pages, Math.max(1, p));
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- player ---------- */
+  function playItem(it){
+    state.current = it;
+    $('#playerTitle').textContent = it.title || '';
+    $('#playerMsg').classList.add('hidden');
+    var v = $('#video');
+    v.src = '/api/stream?u=' + enc(it.url) + '&t=' + Date.now();
+    v.playbackRate = 1;
+    setSpeedUI(1);
+    $('#player').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    try { v.load(); } catch (e) {}
+    var p = v.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+
+  function closePlayer(){
+    var v = $('#video');
+    try { v.pause(); } catch (e) {}
+    v.removeAttribute('src');
+    try { v.load(); } catch (e) {}
+    $('#player').classList.add('hidden');
+    document.body.style.overflow = '';
+    state.current = null;
+  }
+
+  function setSpeedUI(rate){
+    var btns = $('#speeds').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].classList.toggle('active', parseFloat(btns[i].dataset.rate) === rate);
+    }
+  }
+
+  function videoError(){
+    $('#playerMsgText').textContent = '播放失败：视频地址可能已失效，或该条目不是 MP4 直链';
+    $('#playerMsg').classList.remove('hidden');
+  }
+
+  /* ---------- context menu ---------- */
+  var ctxItem = null;
+
+  function showCtx(x, y, it){
+    ctxItem = it;
+    var m = $('#ctxMenu');
+    m.classList.remove('hidden');
+    var w = 180, h = 100;
+    var left = Math.min(x, window.innerWidth - w - 8);
+    var top = Math.min(y, window.innerHeight - h - 8);
+    m.style.left = Math.max(8, left) + 'px';
+    m.style.top = Math.max(8, top) + 'px';
+    var dl = m.querySelector('[data-act="download"]');
+    dl.classList.toggle('dim', !state.vip);
+  }
+
+  function hideCtx(){ $('#ctxMenu').classList.add('hidden'); ctxItem = null; }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- download ---------- */
+  function startDownload(it){
+    if (!state.vip){ toast('下载需要 VIP：点击右上角菜单输入卡密'); return; }
+    apiPost('/api/download/start', { u: it.url, title: it.title }).then(function(j){
+      toast('已开始下载：' + it.title, 2200);
+      pollDownload(j.id);
+    }).catch(function(e){ toast('下载失败：' + e.message); });
+  }
+
+  function pollDownload(id){
+    var timer = setInterval(function(){
+      apiGet('/api/download/status?id=' + enc(id)).then(function(t){
+        if (t.state === 'done'){
+          clearInterval(timer);
+          toast('下载完成：' + t.path, 5000);
+        } else if (t.state === 'error'){
+          clearInterval(timer);
+          toast('下载失败：' + t.error, 5000);
+        }
+      }).catch(function(){ clearInterval(timer); });
+    }, 1500);
+  }
+
+  /* ---------- search / unlimited ---------- */
+  function doSearch(){
+    var kw = $('#searchInput').value.trim();
+    if (!kw){ clearSearch(); return; }
+    if (!state.vip){ toast('搜索需要 VIP：点击右上角菜单输入卡密'); return; }
+    state.mode = 'search';
+    state.keyword = kw;
+    $('#clearBtn').hidden = false;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearSearch(){
+    $('#searchInput').value = '';
+    $('#clearBtn').hidden = true;
+    state.mode = 'browse';
+    state.keyword = '';
+    render();
+  }
+
+  function doUnlimited(){
+    if (!state.vip){ toast('无限阅读需要 VIP：点击右上角菜单输入卡密'); return; }
+    state.mode = state.mode === 'unlimited' ? 'browse' : 'unlimited';
+    $('#unlimitedBtn').textContent = state.mode === 'unlimited' ? '返回分页' : '无限阅读';
+    if (state.mode === 'unlimited'){ $('#clearBtn').hidden = true; }
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- menu ---------- */
+  function toggleMenu(force){
+    var m = $('#menu');
+    var show = force === undefined ? m.classList.contains('hidden') : force;
+    m.classList.toggle('hidden', !show);
+  }
+
+  function openUrl(u){
+    if (!u){ toast('未配置该网址'); return; }
+    fetch('/api/open?u=' + enc(u)).catch(function(){});
+  }
+
+  function openCardModal(){
+    $('#cardMsg').textContent = '';
+    $('#cardMsg').className = 'form-msg';
+    $('#cardInput').value = state.masked ? '' : '';
+    $('#modalMask').classList.remove('hidden');
+    setTimeout(function(){ $('#cardInput').focus(); }, 50);
+  }
+  function closeCardModal(){ $('#modalMask').classList.add('hidden'); }
+
+  function submitCard(){
+    var card = $('#cardInput').value.trim();
+    if (!card){ setCardMsg('请输入卡密', false); return; }
+    var msg = $('#cardMsg');
+    msg.className = 'form-msg'; msg.textContent = '验证中…';
+    apiPost('/api/card', { card: card }).then(function(r){
+      if (r.ok){
+        setCardMsg('登录成功，到期时间：' + r.exp_text, true);
+        applyStatus({ vip: true, exp: r.exp, exp_text: r.exp_text, has_card: true, masked: card.slice(0, 4) + '****' + card.slice(-4), udid: state.udid });
+        toast('登录成功，到期时间：' + r.exp_text, 3500);
+        setTimeout(closeCardModal, 700);
+      } else {
+        setCardMsg(r.msg || '验证失败', false);
+      }
+    }).catch(function(e){ setCardMsg('验证失败：' + e.message, false); });
+  }
+  function setCardMsg(text, ok){
+    var msg = $('#cardMsg');
+    msg.textContent = text;
+    msg.className = 'form-msg' + (ok ? ' ok' : '');
+  }
+
+  function checkExpire(){
+    apiGet('/api/status?refresh=1').then(function(st){
+      applyStatus(st);
+      if (st.vip) toast('VIP 到期时间：' + st.exp_text, 3200);
+      else if (st.has_card) toast('卡密状态：' + (st.msg || '无效'), 3200);
+      else toast('尚未输入卡密', 2600);
+    }).catch(function(e){ toast('查询失败：' + e.message); });
+  }
+
+  /* ---------- events ---------- */
+  function bind(){
+    $('#brand').addEventListener('click', function(){
+      if (state.mode !== 'browse'){ clearSearch(); }
+      else gotoPage(1);
+    });
+    $('#searchBtn').addEventListener('click', doSearch);
+    $('#searchInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(); });
+    $('#clearBtn').addEventListener('click', clearSearch);
+    $('#prevBtn').addEventListener('click', function(){ gotoPage(state.page - 1); });
+    $('#nextBtn').addEventListener('click', function(){ gotoPage(state.page + 1); });
+    $('#pageSel').addEventListener('change', function(){ gotoPage(parseInt(this.value, 10) || 1); });
+    $('#unlimitedBtn').addEventListener('click', doUnlimited);
+    $('#refreshBtn').addEventListener('click', function(){ loadList(true).then(function(){ toast('已刷新', 1500); }); });
+    $('#fatalRetry').addEventListener('click', function(){ $('#fatal').classList.add('hidden'); init(); });
+
+    $('#backBtn').addEventListener('click', closePlayer);
+    $('#retryBtn').addEventListener('click', function(){ if (state.current) playItem(state.current); });
+    var v = $('#video');
+    v.addEventListener('error', function(){ if (state.current) videoError(); });
+    v.addEventListener('playing', function(){ $('#playerMsg').classList.add('hidden'); });
+    $('#speeds').addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if (!b) return;
+      var rate = parseFloat(b.dataset.rate);
+      v.playbackRate = rate;
+      setSpeedUI(rate);
+    });
+
+    $('#menuBtn').addEventListener('click', function(e){ e.stopPropagation(); toggleMenu(); });
+    $('#menu').addEventListener('click', function(e){
+      var mi = e.target.closest('.mi');
+      if (!mi) return;
+      var act = mi.dataset.act;
+      toggleMenu(false);
+      if (act === 'card') openCardModal();
+      else if (act === 'expire') checkExpire();
+      else if (act === 'buy') openUrl(state.cfg && state.cfg.buy);
+      else if (act === 'qq') openUrl(state.cfg && state.cfg.qq);
+      else if (act === 'about') toast('AB神社 PC 移植版 1.0 · 接口与内容来自原应用服务器', 3600);
+    });
+
+    $('#ctxMenu').addEventListener('click', function(e){
+      var ci = e.target.closest('.ci');
+      if (!ci || !ctxItem) return;
+      var act = ci.dataset.act;
+      var it = ctxItem;
+      hideCtx();
+      if (act === 'copy'){
+        copyText(it.title || '').then(function(ok){ toast(ok ? '标题已复制到剪贴板' : '复制失败', 1800); });
+      } else if (act === 'download'){
+        startDownload(it);
+      }
+    });
+
+    document.addEventListener('click', function(e){
+      if (!e.target.closest('#menu') && !e.target.closest('#menuBtn')) toggleMenu(false);
+      if (!e.target.closest('#ctxMenu')) hideCtx();
+    });
+    document.addEventListener('scroll', hideCtx, true);
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape'){
+        if (!$('#modalMask').classList.contains('hidden')) closeCardModal();
+        else if (!$('#player').classList.contains('hidden')) closePlayer();
+        else { toggleMenu(false); hideCtx(); }
+      }
+    });
+
+    $('#cardCancel').addEventListener('click', closeCardModal);
+    $('#cardOk').addEventListener('click', submitCard);
+    $('#cardInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitCard(); });
+    $('#modalMask').addEventListener('click', function(e){ if (e.target === this) closeCardModal(); });
+  }
+
+  function ping(){ fetch('/api/ping').catch(function(){}); }
+  ping();
+  setInterval(ping, 2000);
+  bind();
+  init();
+})();
+</script>
+</body>
+</html>
